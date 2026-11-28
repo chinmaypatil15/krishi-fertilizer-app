@@ -25,6 +25,7 @@ export const TimelineItem: React.FC<Props> = ({
   onOpenAlternatives,
 }) => {
   const t = TRANSLATIONS[language];
+  const isIrrigationStage = stage.items.length === 0 || stage.id.includes('irrigation');
 
   const statusMeta = (() => {
     switch (stage.status) {
@@ -45,17 +46,17 @@ export const TimelineItem: React.FC<Props> = ({
       case 'due_today':
       case 'upcoming':
         return {
-          bg: Colors.warningLight,
-          fg: Colors.warning,
-          dot: Colors.accent,
-          icon: 'time' as const,
+          bg: isIrrigationStage ? '#E0F2FE' : Colors.warningLight,
+          fg: isIrrigationStage ? '#0284C7' : Colors.warning,
+          dot: isIrrigationStage ? '#0284C7' : Colors.accent,
+          icon: isIrrigationStage ? ('water' as const) : ('time' as const),
         };
       default:
         return {
           bg: Colors.surfaceAlt,
           fg: Colors.textSecondary,
-          dot: Colors.textMuted,
-          icon: 'calendar-outline' as const,
+          dot: isIrrigationStage ? '#0284C7' : Colors.textMuted,
+          icon: isIrrigationStage ? ('water-outline' as const) : ('calendar-outline' as const),
         };
     }
   })();
@@ -135,62 +136,83 @@ export const TimelineItem: React.FC<Props> = ({
           </View>
         )}
 
-        {/* Fertilizer Items */}
-        <View style={styles.itemsBox}>
-          {stage.items.map((item) => {
-            const fname = pickText(language, item.name, item.hiName, item.mrName);
-            const unitLabel = item.isBottle
-              ? item.bags === 1
-                ? t.alternatives.bottle
-                : t.alternatives.bottles
-              : item.bags === 1
-              ? t.common.bag
-              : t.common.bags;
-            return (
-              <View key={item.fertilizerId} style={styles.itemRow}>
-                <View style={styles.itemLeft}>
-                  <Text style={styles.itemName}>{fname}</Text>
-                  <Text style={styles.itemBags}>
-                    {item.bags} {unitLabel}
-                    {!item.isBottle
-                      ? ` (${item.bagWeightKg} ${t.common.kg}/${t.common.bag})`
-                      : ''}
-                  </Text>
+        {/* Fertilizer Items or Dedicated Irrigation Card */}
+        {stage.items.length > 0 ? (
+          <View style={styles.itemsBox}>
+            {stage.items.map((item) => {
+              const fname = pickText(language, item.name, item.hiName, item.mrName);
+              const unitLabel = item.isBottle
+                ? item.bags === 1
+                  ? t.alternatives.bottle
+                  : t.alternatives.bottles
+                : item.bags === 1
+                ? t.common.bag
+                : t.common.bags;
+              return (
+                <View key={item.fertilizerId} style={styles.itemRow}>
+                  <View style={styles.itemLeft}>
+                    <Text style={styles.itemName}>{fname}</Text>
+                    <Text style={styles.itemBags}>
+                      {item.bags} {unitLabel}
+                      {!item.isBottle
+                        ? ` (${item.bagWeightKg} ${t.common.kg}/${t.common.bag})`
+                        : ''}
+                    </Text>
+                  </View>
+                  <View style={styles.itemRight}>
+                    <Text style={styles.itemKg}>
+                      {item.isBottle
+                        ? `${item.bags} ${unitLabel}`
+                        : `${item.kgAmount} ${t.common.kg}`}
+                    </Text>
+                    <Text style={styles.itemCost}>
+                      {currencySymbol}
+                      {item.estimatedCost.toLocaleString()}
+                    </Text>
+                  </View>
                 </View>
-                <View style={styles.itemRight}>
-                  <Text style={styles.itemKg}>
-                    {item.isBottle
-                      ? `${item.bags} ${unitLabel}`
-                      : `${item.kgAmount} ${t.common.kg}`}
-                  </Text>
-                  <Text style={styles.itemCost}>
-                    {currencySymbol}
-                    {item.estimatedCost.toLocaleString()}
-                  </Text>
-                </View>
-              </View>
-            );
-          })}
-        </View>
-
-        {/* NPK + Total Row */}
-        <View style={styles.metaRow}>
-          <View style={styles.npkRow}>
-            <Text style={[styles.npkPill, { color: Colors.nitrogen }]}>
-              N: {stage.totalNpk.n}kg
-            </Text>
-            <Text style={[styles.npkPill, { color: Colors.phosphorus }]}>
-              P: {stage.totalNpk.p}kg
-            </Text>
-            <Text style={[styles.npkPill, { color: Colors.potassium }]}>
-              K: {stage.totalNpk.k}kg
+              );
+            })}
+          </View>
+        ) : (
+          <View style={styles.waterBox}>
+            <View style={styles.waterHeader}>
+              <Ionicons name="water" size={18} color="#0284C7" />
+              <Text style={styles.waterHeaderTitle}>
+                {pickText(language, 'Dedicated Irrigation Stage', 'सिंचाई प्रबंधन चरण', 'पाणी व्यवस्थापन टप्पा')}
+              </Text>
+            </View>
+            <Text style={styles.waterSubText}>
+              {pickText(
+                language,
+                'Light sprinkler irrigation (2–3 hours). No soil chemical fertilizer needed at this step.',
+                'फव्वारे (स्प्रिंकलर) से 2-3 घंटे हल्की सिंचाई। इस समय किसी रासायनिक खाद की आवश्यकता नहीं है।',
+                'तुषार सिंचनाने (Sprinkler ने) २ ते ३ तास हलके पाणी द्यावे. या टप्प्यावर रासायनिक खताची गरज नाही.'
+              )}
             </Text>
           </View>
-          <Text style={styles.stageTotalCost}>
-            {currencySymbol}
-            {stage.totalCost.toLocaleString()}
-          </Text>
-        </View>
+        )}
+
+        {/* NPK + Total Row - only when fertilizers exist */}
+        {stage.items.length > 0 && (
+          <View style={styles.metaRow}>
+            <View style={styles.npkRow}>
+              <Text style={[styles.npkPill, { color: Colors.nitrogen }]}>
+                N: {stage.totalNpk.n}kg
+              </Text>
+              <Text style={[styles.npkPill, { color: Colors.phosphorus }]}>
+                P: {stage.totalNpk.p}kg
+              </Text>
+              <Text style={[styles.npkPill, { color: Colors.potassium }]}>
+                K: {stage.totalNpk.k}kg
+              </Text>
+            </View>
+            <Text style={styles.stageTotalCost}>
+              {currencySymbol}
+              {stage.totalCost.toLocaleString()}
+            </Text>
+          </View>
+        )}
 
         {/* Tip */}
         <View style={styles.tipBox}>
@@ -217,7 +239,7 @@ export const TimelineItem: React.FC<Props> = ({
         </View>
 
         {/* Alternative Combination Trigger */}
-        {onOpenAlternatives && !stage.isCompleted && (
+        {onOpenAlternatives && !stage.isCompleted && stage.items.length > 0 && (
           <TouchableOpacity
             style={styles.altBtn}
             onPress={() => onOpenAlternatives(stage.id)}
@@ -504,5 +526,29 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: Colors.warning,
+  },
+  waterBox: {
+    backgroundColor: '#F0F9FF',
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#BAE6FD',
+    marginTop: 8,
+  },
+  waterHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  waterHeaderTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#0369A1',
+  },
+  waterSubText: {
+    fontSize: 12,
+    color: '#075985',
+    lineHeight: 17,
   },
 });

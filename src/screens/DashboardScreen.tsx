@@ -286,19 +286,33 @@ export const DashboardScreen: React.FC<Props> = ({
                       {stage.daysAfterSowing})
                     </Text>
 
-                    <View style={styles.dosePills}>
-                      {stage.items.map((item) => (
-                        <View key={item.fertilizerId} style={styles.dosePill}>
-                          <Text style={styles.dosePillText}>
-                            {pickText(lang, item.name, item.hiName, item.mrName)}:{' '}
-                            <Text style={{ fontWeight: '800' }}>
-                              {item.kgAmount} {t.common.kg}
-                            </Text>{' '}
-                            ({item.bags} {t.common.bags})
-                          </Text>
-                        </View>
-                      ))}
-                    </View>
+                    {stage.items.length > 0 ? (
+                      <View style={styles.dosePills}>
+                        {stage.items.map((item) => (
+                          <View key={item.fertilizerId} style={styles.dosePill}>
+                            <Text style={styles.dosePillText}>
+                              {pickText(lang, item.name, item.hiName, item.mrName)}:{' '}
+                              <Text style={{ fontWeight: '800' }}>
+                                {item.kgAmount} {t.common.kg}
+                              </Text>{' '}
+                              ({item.bags} {t.common.bags})
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : (
+                      <View style={styles.waterTaskPill}>
+                        <Ionicons name="water" size={15} color="#0284C7" />
+                        <Text style={styles.waterTaskPillText}>
+                          {pickText(
+                            lang,
+                            'Sprinkler Irrigation (2-3 hrs)',
+                            'हल्की सिंचाई (फव्वारा 2-3 घंटे)',
+                            'हलके तुषार पाणी (२-३ तास)'
+                          )}
+                        </Text>
+                      </View>
+                    )}
 
                     <TouchableOpacity
                       style={styles.markDoneRowBtn}
@@ -606,5 +620,23 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  waterTaskPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F0F9FF',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    marginTop: 8,
+    borderWidth: 1,
+    borderColor: '#BAE6FD',
+    alignSelf: 'flex-start',
+  },
+  waterTaskPillText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#0284C7',
   },
 });

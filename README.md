@@ -9,7 +9,7 @@ A mobile app for farmers built with **React Native (Expo + TypeScript)** where e
 - **Cotton** (कपास) — Basal, Square Formation (Day 30), Flowering (Day 60), Boll Development (Day 85)
 - **Sugarcane** (गन्ना) — Planting Basal, Tillering (Day 45), Grand Growth (Day 90), Earthing-Up (Day 120)
 - **Soybean** (सोयाबीन) — Basal + Sulphur, Vegetative Starter (Day 25), Pod Initiation Spray (Day 45)
-- **Chickpea / Gram** (हरभरा / चना) — Basal + Sowing Moisture, Branching & 1st Irrigation (Day 30), Flowering (No Water Alert) (Day 50), Pod Filling & 2nd Irrigation (Day 70)
+- **Chickpea / Gram** (हरभरा / चना) — Basal (Day 0), 19:19:19 Spray (Day 30), 1st Irrigation (Day 35), Flowering Spray (Day 50), 2nd Irrigation (Day 65), Pod Filling Spray (Day 75)
 - **Banana** (केला) — Planting Basal, Early Vegetative (Day 45), Active Canopy (Day 90), Floral Initiation (Day 150), Bunch Filling (Day 210)
 
 ## Key Features

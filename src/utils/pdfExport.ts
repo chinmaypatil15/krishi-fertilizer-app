@@ -590,6 +590,7 @@ export function buildFieldPdfHtml(
               : ''
           }
 
+          ${st.items.length > 0 ? `
           <table style="margin: 8px 0;">
             <thead>
               <tr style="background: #f8fafc;">
@@ -628,7 +629,11 @@ export function buildFieldPdfHtml(
                 <td class="text-right" style="color: #15803d; font-size: 14pt;">${escapeHtml(currencySymbol)} ${st.totalCost.toLocaleString()}</td>
               </tr>
             </tbody>
-          </table>
+          </table>` : `
+          <div style="background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 14px; margin: 8px 0 12px 0; color: #0369a1; font-size: 13pt;">
+            <strong>💧 ${escapeHtml(pickText(lang, 'Dedicated Irrigation Stage', 'समर्पित सिंचाई चरण', 'पाणी व्यवस्थापन टप्पा'))}:</strong> 
+            ${escapeHtml(pickText(lang, 'Light sprinkler irrigation (2–3 hours). No soil chemical fertilizer needed.', 'फव्वारे (स्प्रिंकलर) से 2-3 घंटे हल्की सिंचाई करें। इस समय रासायनिक खाद की आवश्यकता नहीं है।', 'तुषार सिंचनाने (Sprinkler ने) २ ते ३ तास हलके पाणी द्यावे. या वेळी रासायनिक खताची गरज नसते.'))}
+          </div>`}
 
           <div class="advisory-box">
             <div class="advisory-title">
@@ -1237,9 +1242,11 @@ export function buildConsolidatedPdfHtml(
             const st = item.stage;
             const stageName = pickText(lang, st.stageName, st.hiStageName, st.mrStageName);
             const scheduledDateText = formatReadableDate(st.scheduledDate, lang);
-            const fertNames = st.items
-              .map((it) => `${pickText(lang, it.name, it.hiName, it.mrName)} (${it.kgAmount}kg)`)
-              .join(', ');
+            const fertNames = st.items.length > 0
+              ? st.items
+                  .map((it) => `${pickText(lang, it.name, it.hiName, it.mrName)} (${it.kgAmount}kg)`)
+                  .join(', ')
+              : pickText(lang, '💧 Sprinkler Irrigation (2-3 hrs)', '💧 हल्की सिंचाई (2-3 घंटे)', '💧 हलके तुषार पाणी (२-३ तास)');
 
             const statusClass = st.isCompleted
               ? 'badge-done'
@@ -1319,6 +1326,7 @@ export function buildConsolidatedPdfHtml(
                   <div class="badge ${statusBadgeClass}">${statusBadgeLabel}</div>
                 </div>
 
+                ${st.items.length > 0 ? `
                 <table style="margin: 6px 0;">
                   <thead>
                     <tr style="background: #f8fafc;">
@@ -1357,7 +1365,11 @@ export function buildConsolidatedPdfHtml(
                       <td class="text-right" style="color: #15803d; font-size: 14pt;">${escapeHtml(currencySymbol)} ${st.totalCost.toLocaleString()}</td>
                     </tr>
                   </tbody>
-                </table>
+                </table>` : `
+                <div style="background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 14px; margin: 8px 0 12px 0; color: #0369a1; font-size: 13pt;">
+                  <strong>💧 ${escapeHtml(pickText(lang, 'Dedicated Irrigation Stage', 'समर्पित सिंचाई चरण', 'पाणी व्यवस्थापन टप्पा'))}:</strong> 
+                  ${escapeHtml(pickText(lang, 'Light sprinkler irrigation (2–3 hours). No soil chemical fertilizer needed.', 'फव्वारे (स्प्रिंकलर) से 2-3 घंटे हल्की सिंचाई करें। इस समय रासायनिक खाद की आवश्यकता नहीं है।', 'तुषार सिंचनाने (Sprinkler ने) २ ते ३ तास हलके पाणी द्यावे. या वेळी रासायनिक खताची गरज नसते.'))}
+                </div>`}
 
                 <div class="advisory-box">
                   <div class="advisory-title">
